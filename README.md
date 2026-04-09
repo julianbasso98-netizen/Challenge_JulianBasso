@@ -1,0 +1,208 @@
+# Document Processing System
+
+A minimal, complete REST API for asynchronous text-file processing built with FastAPI, SQLModel, SQLite, and asyncio.
+
+---
+
+## Project Overview
+
+This system exposes a REST API that lets clients **start**, **stop**, **track**, **list**, and **retrieve results** for background document-processing jobs. Each job reads `.txt` files from a directory, computes statistics (words, lines, characters, frequent words), generates a heuristic summary, and persists the results to a SQLite database.
+
+The project is intentionally minimal. Every design choice favours **simplicity, clarity, and auditability** over abstraction or scalability. It is designed to be easy to read, easy to modify, and easy to defend in a technical interview.
+
+---
+
+## Architecture Summary
+
+```
+app/
+├── main.py              ← FastAPI application entry point
+├── core/                ← Configuration, DB engine, lifespan, logging
+├── api/routes/          ← HTTP route handlers (thin controllers)
+├── domain/              ← Enums and state machine (single source of truth)
+├── models/              ← SQLModel database tables
+├── schemas/             ← Pydantic request/response models
+├── repositories/        ← DB access wrappers (no business logic)
+├── runtime/             ← In-memory registry of active asyncio tasks
+├── services/            ← Business logic and orchestration
+└── utils/               ← File and text helper functions
+```
+
+**Layer responsibilities:**
+
+| Layer | Does | Does NOT |
+|---|---|---|
+| API routes | Parse HTTP, call services, format responses | Contain business logic or DB queries |
+| Services | Orchestrate business logic, validate, coordinate | Handle HTTP concerns |
+| Repositories | Execute DB reads/writes | Contain business rules |
+| Domain | Define states and valid transitions | Access the database |
+| Runtime | Track active asyncio tasks and stop events | Persist anything |
+
+### Why intentionally simple?
+
+- **No Celery/Redis/RabbitMQ**: asyncio tasks are sufficient for a single-process system. Adding a broker would increase operational complexity with no benefit at this scale.
+- **No async DB driver**: SQLite is in-process; there's no network I/O to await. A synchronous engine is simpler and works correctly.
+- **No repository base classes**: Two concrete repository modules with plain functions are easier to read than an inheritance hierarchy.
+- **No separate file_results table**: Per-file data is stored as JSON in a TEXT column. For a challenge project the simplicity vastly outweighs the normalization benefit.
+
+---
+
+## Setup Instructions
+
+### Prerequisites
+
+- Python 3.11+
+- pip
+
+### Installation
+
+```bash
+cd document-processing-system
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+# Linux / macOS
+source venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+### Configuration
+
+Copy `.env.example` to `.env` and adjust values if needed:
+
+```bash
+cp .env.example .env
+```
+
+### Add input files
+
+Place `.txt` files in the `input_files/` directory (or specify a custom directory when starting a process).
+
+---
+
+## Running the Application
+
+```bash
+uvicorn app.main:app --reload
+```
+
+The API will be available at `http://localhost:8000`. Interactive docs at `http://localhost:8000/docs`.
+
+---
+
+## Running Tests
+
+```bash
+pytest tests/ -v
+```
+
+Tests use a temporary in-memory SQLite database and temporary input files, so they don't affect the real data.
+
+---
+
+## Endpoint Summary
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/process/start` | Create and launch a processing job |
+| POST | `/process/stop/{process_id}` | Request cooperative stop |
+| GET | `/process/status/{process_id}` | Poll status and progress |
+| GET | `/process/list` | List all processes |
+| GET | `/process/results/{process_id}` | Retrieve computed results |
+
+See [API_DOCS.md](API_DOCS.md) for detailed endpoint documentation.
+
+---
+
+## State Model
+
+Processes follow this state machine:
+
+```
+PENDING ──→ RUNNING ──→ COMPLETED
+  │  ↘        │  ↘
+  │   FAILED   │   PAUSED ──→ RUNNING
+  │            │     ↓   ↘
+  ↓            ↓   STOPPED  FAILED
+STOPPED     STOPPED / FAILED
+```
+
+### States
+
+| State | Meaning |
+|---|---|
+| PENDING | Record created, async task not yet running |
+| RUNNING | Actively processing files |
+| PAUSED | Temporarily halted (domain-supported, no API endpoint) |
+| COMPLETED | All files processed successfully |
+| FAILED | Unrecoverable error or interrupted by restart |
+| STOPPED | User-requested cooperative stop honored |
+
+### Allowed Transitions
+
+- **PENDING** → RUNNING, STOPPED, FAILED
+- **RUNNING** → PAUSED, COMPLETED, FAILED, STOPPED
+- **PAUSED** → RUNNING, STOPPED, FAILED
+- **COMPLETED** → *(terminal)*
+- **FAILED** → *(terminal)*
+- **STOPPED** → *(terminal)*
+
+All transitions are validated by a single state machine module (`app/domain/state_machine.py`). No other module decides whether a transition is valid.
+
+---
+
+## Heuristic Summary
+
+The summary is an **extractive** summary built without LLMs or NLP libraries:
+
+1. Split the combined text into sentences.
+2. Identify the most frequent non-stopword words.
+3. Score each sentence by how many frequent words it contains.
+4. Select: first sentence + top-scoring middle sentences + last sentence.
+5. Deduplicate and preserve original order.
+
+The result is reasonable, explainable, and traceable – a reviewer can understand exactly why each sentence was selected.
+
+---
+
+## Runtime Registry and Cooperative Stop
+
+When a process is started:
+1. An `asyncio.Event` (the stop signal) is created.
+2. An `asyncio.Task` is created for the processing coroutine.
+3. Both are stored in the in-memory `ProcessRegistry`.
+
+When a stop is requested:
+1. The API sets the stop event via the registry.
+2. The worker checks `stop_event.is_set()` between batches.
+3. If set, the worker saves partial results, transitions to STOPPED, and exits.
+4. The worker unregisters itself from the registry on exit.
+
+This is **cooperative stop**, not abrupt cancellation. The worker decides when to stop, ensuring data integrity.
+
+---
+
+## Restart Recovery
+
+On application startup, the lifespan handler:
+1. Creates database tables (idempotent).
+2. Scans for processes in PENDING or RUNNING state.
+3. Marks them as FAILED with the message: *"Process interrupted by application restart"*.
+
+This prevents "zombie" processes from appearing as active when the asyncio tasks that drove them no longer exist.
+
+---
+
+## Limitations and Trade-offs
+
+| Decision | Trade-off |
+|---|---|
+| SQLite | Single-writer; not suitable for multi-instance deployment |
+| Sync DB engine | Blocks the event loop briefly during DB calls; acceptable for SQLite's microsecond latency |
+| JSON in TEXT columns | No relational queries on per-file data; acceptable for read-back-only use |
+| In-memory registry | Lost on restart; combined with startup recovery this is safe |
+| Basic stopword list | English-only, limited set; sufficient for a challenge project |
+| No pause/resume endpoint | PAUSED is modeled in the domain but not exposed via API (spec says only 5 endpoints) |
+| Heuristic summary | Not "AI-quality"; good enough to be useful and fully explainable |

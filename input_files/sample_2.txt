@@ -1,0 +1,11 @@
+Software architecture refers to the high-level structure of a software system. It defines the components of the system, their relationships, and the principles governing their design and evolution over time.
+
+Good software architecture enables teams to develop, test, and deploy software efficiently. It provides a shared understanding of the system that helps developers make consistent decisions as the codebase grows.
+
+Common architectural patterns include layered architecture, microservices, event-driven architecture, and hexagonal architecture. Each pattern has trade-offs in terms of complexity, scalability, maintainability, and development speed.
+
+The layered architecture pattern organizes code into horizontal layers, each with a specific responsibility. A typical arrangement includes a presentation layer, a business logic layer, and a data access layer. This separation makes the system easier to understand and modify because changes in one layer don't ripple through the others.
+
+Choosing the right architecture depends on the project's requirements, team size, expected scale, and timeline. Over-engineering is a common pitfall where teams adopt complex architectures for simple problems. The best architecture is often the simplest one that meets the actual requirements.
+
+Clean architecture emphasizes the separation of concerns and the dependency inversion principle. Business rules should not depend on frameworks, databases, or user interfaces. Instead, these external details should depend on the business rules, making the core logic testable and independent.

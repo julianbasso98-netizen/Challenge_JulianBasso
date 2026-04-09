@@ -1,0 +1,11 @@
+Asynchronous programming is a paradigm that allows programs to perform multiple operations concurrently without blocking the main execution thread. This is particularly useful for I/O-bound tasks such as network requests, file operations, and database queries.
+
+In Python, the asyncio module provides the foundation for writing asynchronous code. It uses coroutines, which are special functions defined with the async keyword, and an event loop that manages the execution of these coroutines.
+
+The key advantage of asynchronous programming is improved throughput. While one coroutine waits for an I/O operation to complete, the event loop can switch to another coroutine that is ready to run. This cooperative multitasking approach avoids the overhead of thread context switches.
+
+However, asynchronous programming adds complexity to the codebase. Developers must understand concepts like awaiting, task creation, event loops, and cooperative scheduling. Debugging asynchronous code can also be more challenging than debugging synchronous code.
+
+FastAPI is a modern Python web framework that leverages asyncio for high-performance API development. It uses Python type hints for automatic validation, serialization, and documentation generation. FastAPI can handle both synchronous and asynchronous route handlers, making it flexible for different use cases.
+
+The combination of FastAPI, SQLModel, and SQLite provides a lightweight but capable stack for building REST APIs. SQLModel bridges the gap between SQLAlchemy and Pydantic, offering both ORM capabilities and data validation in a single model definition.
