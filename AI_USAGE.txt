@@ -1,0 +1,82 @@
+AI tools were used extensively during the development of this project, in accordance with the challenge policy requiring full transparency. Their use was deliberate and structured, not as a substitute for technical judgment, but as a way to accelerate implementation while keeping architectural and design control on my side.
+
+My role throughout the project was primarily that of a system architect and technical reviewer. I defined the implementation strategy, selected the scope to prioritize under time constraints, guided the architectural direction of the system, reviewed the generated code, validated the resulting structure, and made decisions about what to keep, simplify, adjust, or discard. In other words, AI was used as an engineering multiplier, while the responsibility for the final design and technical coherence remained mine.
+
+I used mainly 3 models, each one in especific tasks:
+
+1. ChatGPT (GPT-5.4)
+
+I used ChatGPT, specifically GPT-5.4, mainly during the planning and architecture stages of the project. Its role was not to directly generate the full codebase, but to help me think through the challenge in a structured way and refine the development strategy before implementation.
+
+GPT-5.4 was used for:
+- analyzing the challenge requirements and identifying the truly critical parts of the scope
+- planning an efficient implementation sequence under limited time
+- refining and simplifying the proposed architecture
+- discussing tradeoffs in stack selection and system structure
+- identifying which parts of the challenge could be kept minimal without weakening the technical signal
+- helping me design a complete master prompt for Cursor, so that code generation would follow a coherent architecture instead of being a collection of isolated snippets
+- reviewing documentation strategy and transparency framing for AI usage
+
+In practice, GPT-5.4 helped me define the roadmap and the architectural skeleton before writing or generating most of the implementation.
+
+2. Cursor with Claude Opus 4.6
+
+For the main implementation work, I used Cursor with Claude Opus 4.6 as the primary coding model. I selected this model because it is widely regarded as one of the most advanced code-generation and code-reasoning models currently available, particularly for producing larger code structures, coordinating multiple files, and maintaining consistency across a project.
+
+Opus 4.6 was used for:
+- generating the initial project scaffold
+- creating the main folder and file structure
+- implementing a large portion of the API endpoints, schemas, services, repositories, and processing logic
+- drafting the asynchronous processing workflow
+- generating test structure and some initial tests
+- drafting parts of the project documentation
+- iterating on code after feedback and corrections
+
+However, the generated code was not accepted blindly. I reviewed it with attention to architectural consistency, unnecessary complexity, state handling, separation of concerns, and how well it matched the actual needs of the challenge. When needed, I simplified or redirected the generated output to better align it with the intended design.
+
+3. Cursor with GPT-5.1 Codex Mini
+
+Inside Cursor, I also used GPT-5.1 Codex Mini for smaller, more targeted interactions. I treated it as a lightweight and more resource-efficient model, useful for short clarifications and localized tasks that did not require the full reasoning depth of Opus 4.6.
+
+GPT-5.1 Codex Mini was used for:
+- small implementation questions
+- clarifications about specific parts of the generated system
+- localized code checks
+- brief follow-up prompts
+- quick tests or narrow corrections
+- asking questions about how a specific file, component, or mechanism was behaving
+
+This allowed me to reserve the heavier model for broader architectural or multi-file development tasks, while using a lighter model for more contained iterations.
+
+4. Nature of the AI-assisted workflow
+
+This project was not produced by simply issuing one or two prompts and accepting the result. The workflow was iterative and directed.
+
+The process was closer to:
+- understanding the challenge deeply
+- choosing a limited but defensible scope
+- defining an implementation strategy
+- using AI to accelerate structured generation
+- reviewing the output critically
+- correcting, simplifying, and validating the system
+- using additional AI interactions to refine particular parts where necessary
+
+The final result should therefore be understood as AI-assisted engineering work under human direction, rather than fully manual coding or unreviewed automated generation.
+
+5. Human contribution and responsibility
+
+My main contribution was concentrated in:
+- deciding the implementation scope
+- selecting the stack and architectural approach
+- defining the system structure
+- shaping the prompts to produce useful and coherent outputs
+- reviewing the generated code critically
+- ensuring the final design remained understandable and defendable
+- deciding what to simplify and what to preserve
+- taking responsibility for the final submission
+
+AI accelerated development significantly, especially in boilerplate generation, implementation speed, and multi-file coordination. But the architectural intent, prioritization, and final technical judgment were mine.
+
+6. Transparency note
+
+I am intentionally documenting the use of AI in this level of detail because I want to be fully transparent about the development process. The goal was not to conceal AI assistance, but to use it responsibly and efficiently while maintaining ownership of the engineering decisions behind the final system.
