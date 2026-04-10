@@ -1,8 +1,8 @@
 # API Documentation
 
-Base URL: `http://localhost:8000`
+Base URL: `http://127.0.0.1:8000`
 
-Interactive Swagger UI: `http://localhost:8000/docs`
+Interactive Swagger UI: `http://127.0.0.1:8000/docs`
 
 ---
 
@@ -12,10 +12,13 @@ Interactive Swagger UI: `http://localhost:8000/docs`
 
 ### Request Body
 
+-input_dir (optional): path to a directory containing `.txt` files. Defaults to the configured `input_files/` directory.
+-batch_size (required): integer greater than 0.
+
 ```json
 {
-  "input_dir": "/path/to/txt/files",  // optional – defaults to configured input_files/
-  "batch_size": 5                      // required, must be > 0
+  "input_dir": "/path/to/txt/files",
+  "batch_size": 5
 }
 ```
 

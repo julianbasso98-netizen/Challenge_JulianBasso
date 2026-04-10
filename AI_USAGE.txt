@@ -19,6 +19,17 @@ GPT-5.4 was used for:
 
 In practice, GPT-5.4 helped me define the roadmap and the architectural skeleton before writing or generating most of the implementation.
 
+#Prompts used with GPT-5.4 are listed below. The link of the complete conversation is: https://chatgpt.com/share/69d85944-d9d4-83e9-9d59-c47e3da1ed24
+Prompt1: Hola Nexo; tengo un challenge técnico para una posición orientada a AI engineering y quiero que me ayudes a encararlo de la forma más inteligente posible, sinceramente tengo poco tiempo y el uso de IA de forma transparente esta permitido, asi que espero que me asistas en esto. No sustituyas mi rol como arquitecto, considera que sos un desarrollador senior que me acompaña en este proyecto. Te explico bien el contexto. El challenge consiste en construir un “Document Processing System”, o sea un sistema con una REST API que permita cargar, procesar y analizar archivos de texto de forma asincrónica. Lo que piden es, básicamente: - POST /process/start para iniciar un proceso nuevo - POST /process/stop/{process_id} para frenar un proceso especfico - GET /process/status/{process_id} para ver el estado - GET /process/list para listar todos los procesos y sus estados - GET /process/results/{process_id} para obtener los resultados del analisis Funcionalmente, el sistema tiene que: - leer archivos de texto desde una carpeta - procesarlos en batches - sacar estadísticas básicas: palabras, líneas y caracteres - detectar las palabras más frecuentes - generar un resumen del contenido (este punto me parece complejo si se busca un sistema que entienda y realmente resuma el contenido, estoy pensando en usar algún sistema que, utilizando las palabras mas frecuentes ya detectadas en el punto anterior, descarte los conectores, advervios, pronombres y demás y muestre la frase inicial, dos o tres frases centrales que contengan palabras comunes despues del descarte, y la ultima frase) También definen estados obligatorios del sistema: - PENDING - RUNNING - PAUSED - COMPLETED - FAILED - STOPPED Sobre esto te defino los flujos y secuencias permitidas entre distintos estados usando el diagrama que ves en la imagen Y además hay que: - persistir los estados de los procesos - guardar resultados - mantener logs de actividad A nivel técnico, lo mínimo que exigen es: - API REST funcional con esos endpoints - procesamiento asincrónico real, no simulado - manejo concurrente de estados - validación de inputs y manejo de errores - documentación de API También tengo que crear al menos 10 archivos de texto de ejemplo, con contenido variado y mínimo 500 palabras cada uno (de esto no te preocupes, te lo digo por contexto, pero yo consigo estos 10 textos de ejemplo). Como entregables piden: - código fuente completo y ejecutable - repositorio Git con commits razonables - README explicando enfoque, decisiones, instalación, uso, tests, etc. - API_DOCS.md con detalle de endpoints - comentarios en el código cuando la lógica sea compleja - archivos de prueba - tests o alguna colección tipo Postman/Insomnia Hay algo importante: permiten usar IA, pero con total transparencia. O sea, después hay que declarar qué herramientas usé, qué prompts usé, qué código fue generado o asistido por IA, qué modifiqué, y por qué usé esas herramientas. Mi situación actual es esta: Tengo poco tiempo (por problemas personales solo le puedo dedicar unas 6 horas a este desarrollo), así que no quiero perseguir extras ni bonus salvo que realmente sean muy baratos de agregar. Mi idea es adherirme a lo básico, obligatorio y defendible. Prefiero una solución simple, sólida, limpia y fácil de explicar, antes que algo inflado o demasiado ambicioso. Lo que quiero hacer en esta conversación es ir paso a paso: 1. Primero, quiero que conversemos brevemente para elegir el mejor stack y la mejor arquitectura base para este caso puntual, tengo una idea en mente, pero no quiero sesgar tu respuesta, prefiero tener primero tu punto de vista 2. Quiero priorizar velocidad de implementación, robustez, claridad y facilidad para defender el diseño después. 3. No quiero que propongas sobreingeniería ni tecnologías innecesarias. 4. Quiero que me señales qué partes son realmente críticas para el challenge y cuáles se pueden simplificar sin quedar mal. 5. Una vez que tengamos claro el stack y el esqueleto del sistema, recién ahí quiero que me ayudes a redactar un prompt maestro para Cursor, para generar una primera versión buena del proyecto. 6. La idea general es minimizar tiempo, pero sin entregar algo dévil o sin criterio. En resumen, quiero una solución que sea: - simple de correr localmente - clara de entender - razonablemente modular - defendible en una entrevista técnica - suficiente para cumplir bien con el challenge, sin inflarla innecesariamente Arranquemos por lo primero: proponeme 2 o 3 stacks razonables para resolver esto, recomendame uno, explicame por qué lo elegirías para este caso
+Prompt2_1:Bien, coincidimos, lo que tenia en mente era muy similar a lo que comentas en la opcion 1, que es la que sugerís. Considero que con el poco tiempo que hay FastAPI es la mejor opcion, y SQLite es el sistema de gestion de base de datos con el que mas contacto tuve. Vayamos con la propuesta 1 (FastAPI + SQLite + SQLAlchemy + asyncio + procesamiento en batches + summary heurístico + tests básicos + docs prolijas), proponeme el esqueleto y la estructura de carpetas, ya tengo la idea de la logica del sistema, asi que si necesitas alguna aclaración antes de leer proponer el esqueleto, podes hacerla. Sinó, proponelo y explica la lógica que utilizaste para construirlo
+Prompt2_2(Used):Bien, coincidimos, lo que tenia en mente era muy similar a lo que comentas en la opcion 1, que es la que sugerís. Considero que con el poco tiempo que hay FastAPI es la mejor opcion, y SQLite es el sistema de gestion de base de datos con el que mas contacto tuve. Solamente me gustaria que me justifiques porque consideras que para este desarrollo el uso de SQLAlchemy es superador respecto al uso de SQLModel, entiendo que este ultimo esta basado en el primero, pero esta optimizado para FastAPI y es mas sencillo en general, no creo que la flexibilidad extra de SQLAlchemy sea necesaria para este desarrollo en especifico. Quiero que me hagas un analisis comparativo respecto el uso de estas dos librerias para este caso en especifico 
+Prompt3:vamos con este ultimo enfoque: FastAPI + SQLModel + SQLite + asyncio haceme una idea de esqueleto, quiero validar la estructura y la logica, una vez validado la idea es hacer un prompt general para Cursor con el que asentar una base adecuada para el desarrollo. Empecemos con el esqueleto
+Prompt4: bien me parece perfecto, coincido con el enfoque que le diste a las ultimas cuatro desiciones. Hagamos el paso util que me sugeriste, convertir el esqueleto en una estructura mas concreta, y explicalo para que lo valide
+Prompt5_1: perfecto. Coincido totalmente, nada que aclarar. Haceme el prompt maestro para cursor
+Prompt5_2:perfecto. Coincido totalmente, nada que aclarar. Haceme el prompt maestro para cursor. Acordate de hacerlo en ingles
+Prompt5_3(Used): perfecto. Coincido totalmente, nada que aclarar. Haceme el prompt maestro para cursor. Acordate de hacerlo en ingles. Recordá que aunque quiero actuar mas como arquitecto y que cursor sea el que escriba la mayor parte del codigo, me interesa poder entenderlo y corregirlo en caso de que algo no me cierre, si que espero que esté claramente estructurado y comentado. Para ello, me interesa que cada archivo generado contenca un parrafo comentado al inicio con un resumen detallado de qué contiene y que funcion cumple ese codigo, y un comentario en cada bloque de codigo donde especifique que hace ese bloque
+Prompt6:En general está excelente, Opus realizó una lista de 52 tests, de los cuales yo validé los que consideré mas relevantes. Además realicé cambios en cómo se realiza la muestra del summary y estoy dandole las ultimas puntadas al README, estoy pensando en agregar un "Quick Evaluation Flow" con los siguientes pasos: 1. Place one ro more .txt files inside input_files/. 2. Start the backend or run Init_Back.bat on Windows. 3. Open Swagger UI at http://127.0.0.1:8000/docs. 4. Call POST /process/start. 5. Copy the returned process_id. 6. Poll GET /process/status/{process_id} until the process reaches COMPLETED or STOPPED. 7. Call GET /process/results/{process_id} to inspect the results. te parece bien o me podes sugerir alguna minima correccion?
+
 2. Cursor with Claude Opus 4.6
 
 For the main implementation work, I used Cursor with Claude Opus 4.6 as the primary coding model. I selected this model because it is widely regarded as one of the most advanced code-generation and code-reasoning models currently available, particularly for producing larger code structures, coordinating multiple files, and maintaining consistency across a project.
@@ -34,6 +45,427 @@ Opus 4.6 was used for:
 
 However, the generated code was not accepted blindly. I reviewed it with attention to architectural consistency, unnecessary complexity, state handling, separation of concerns, and how well it matched the actual needs of the challenge. When needed, I simplified or redirected the generated output to better align it with the intended design.
 
+#Prompts used with Opus 4.6 in Cursor were:
+Prompt1: 
+++++++++++++
+ I want you to build a complete, runnable, but intentionally minimal technical challenge project in Python.
+The goal is to implement a Document Processing System with a REST API that can start, stop, track, list, and retrieve results for asynchronous text-processing jobs.
+Important constraints:
+- Prioritize simplicity, clarity, robustness, and explainability.
+- Do not overengineer.
+- Do not introduce unnecessary technologies or abstractions.
+- I want code that is easy to understand, audit, and modify manually.
+- I want the architecture to be clean enough to defend in a technical interview.
+- I prefer a clear and modular design over a “smart” or overly abstract one.
+
+## Fixed stack
+
+Use exactly this stack unless there is a very strong reason not to:
+- Python 3.11+
+- FastAPI
+- SQLModel
+- SQLite
+- asyncio
+- pytest
+
+Do NOT use:
+- Celery
+- Redis
+- RabbitMQ
+- Kafka
+- Docker
+- microservices
+- event buses
+- DDD-heavy patterns
+- generic abstract factory / service locator patterns
+- unnecessary repository inheritance trees
+
+## Core functional requirements
+
+Implement these endpoints:
+
+- POST /process/start
+- POST /process/stop/{process_id}
+- GET /process/status/{process_id}
+- GET /process/list
+- GET /process/results/{process_id}
+
+The system must:
+- read `.txt` files from a folder
+- process them in batches
+- compute basic statistics:
+  - total words
+  - total lines
+  - total characters
+- detect most frequent words
+- generate a heuristic summary of the content
+- persist process state
+- persist results
+- keep activity logs
+
+## Required process states
+
+Model these states exactly:
+- PENDING
+- RUNNING
+- PAUSED
+- COMPLETED
+- FAILED
+- STOPPED
+
+Important note:
+- The domain/state machine must support PAUSED because it is part of the specification.
+- However, do NOT add pause/resume API endpoints unless strictly necessary.
+- Keep PAUSED supported at the domain level, but expose only the required endpoints above.
+
+## Allowed transitions
+
+Use this state model:
+
+- PENDING -> RUNNING, STOPPED, FAILED
+- RUNNING -> PAUSED, COMPLETED, FAILED, STOPPED
+- PAUSED -> RUNNING, STOPPED, FAILED
+- COMPLETED -> terminal
+- FAILED -> terminal
+- STOPPED -> terminal
+
+All transitions must be centralized in a single state machine module. Do not scatter transition logic across the codebase.
+
+## Architecture requirements
+
+Use a simple layered structure with these responsibilities:
+
+- API layer: HTTP routes only
+- Schemas: request/response models
+- Models: SQLModel database models
+- Repositories: simple DB access wrappers
+- Services: business logic and orchestration
+- Runtime registry: in-memory management of active asyncio tasks and stop events
+- Domain: enums and state machine
+- Utils: lightweight file/text helpers
+
+Use this exact project structure:
+
+document-processing-system/
+├─ app/
+│  ├─ main.py
+│  ├─ core/
+│  │  ├─ config.py
+│  │  ├─ db.py
+│  │  ├─ lifespan.py
+│  │  └─ logging_config.py
+│  ├─ api/
+│  │  └─ routes/
+│  │     └─ process.py
+│  ├─ domain/
+│  │  ├─ enums.py
+│  │  └─ state_machine.py
+│  ├─ models/
+│  │  ├─ process.py
+│  │  └─ process_result.py
+│  ├─ schemas/
+│  │  └─ process.py
+│  ├─ repositories/
+│  │  ├─ process_repository.py
+│  │  └─ result_repository.py
+│  ├─ runtime/
+│  │  └─ process_registry.py
+│  ├─ services/
+│  │  ├─ process_service.py
+│  │  ├─ processor_service.py
+│  │  ├─ statistics_service.py
+│  │  └─ summary_service.py
+│  └─ utils/
+│     ├─ file_utils.py
+│     └─ text_utils.py
+├─ input_files/
+├─ logs/
+├─ tests/
+│  ├─ test_api.py
+│  ├─ test_state_machine.py
+│  ├─ test_statistics.py
+│  └─ test_summary.py
+├─ README.md
+├─ API_DOCS.md
+├─ requirements.txt
+└─ .env.example
+
+## Data model requirements
+
+Use exactly two database tables:
+
+1. Process
+Fields should include at least:
+- id (UUID)
+- status
+- input_dir
+- batch_size
+- total_files
+- processed_files
+- created_at
+- started_at
+- finished_at
+- error_message
+
+2. ProcessResult
+Fields should include at least:
+- id (UUID)
+- process_id (unique foreign key)
+- total_words
+- total_lines
+- total_characters
+- top_words_json
+- summary_text
+- per_file_results_json
+
+Important:
+- Keep the schema intentionally simple.
+- Do NOT create a separate file_results table.
+- Store per-file details as JSON serialized into a text field.
+
+## Runtime and concurrency rules
+
+This challenge requires real asynchronous processing, not fake delays.
+
+Implement it like this:
+- When `/process/start` is called, create a DB record in PENDING
+- Create an asyncio task with `asyncio.create_task(...)`
+- Register the task in an in-memory process registry
+- The processing task must run independently from the HTTP request lifecycle
+
+Use:
+- one in-memory registry for active tasks
+- one `asyncio.Event` per process as a cooperative stop signal
+
+Important:
+- Use cooperative stop, not abrupt cancellation
+- Do NOT rely on `task.cancel()` as the main stop mechanism
+- The processor must check the stop event between batches
+- The worker should be the one that changes the process to STOPPED after detecting the stop signal
+
+## SQLite / SQLModel rules
+
+Keep database access simple.
+
+Important implementation choice:
+- Use SQLModel with a synchronous SQLite engine for simplicity
+- Use normal SQLModel sessions
+- The processor task must open and use its own DB session
+- Do NOT share the request session with background tasks
+
+## Summary generation requirements
+
+Do NOT use LLMs, external NLP APIs, or heavy NLP libraries.
+
+Implement a lightweight heuristic summary:
+- split text into sentences
+- identify relevant frequent words after filtering basic stopwords
+- score sentences based on those relevant frequent words
+- build a summary using:
+  - the first sentence
+  - 2 or 3 top-scoring middle sentences
+  - the last sentence
+- deduplicate sentences while preserving logical order
+
+This summary only needs to be reasonable and explainable, not “AI perfect”.
+
+## Batch processing rules
+
+The processor must:
+- load `.txt` files from the selected input directory
+- process them in batches of configurable size
+- update progress after each batch
+- accumulate per-file results
+- compute aggregate totals
+- compute global frequent words
+- build a final summary from the combined text
+- save results in the database
+
+Between batches, make sure the async task yields control appropriately.
+
+## Startup recovery requirement
+
+On application startup:
+- create DB tables
+- configure logging
+- scan for processes left in PENDING or RUNNING from a previous interrupted execution
+- mark them as FAILED
+- set a clear error message such as:
+  "Process interrupted by application restart"
+
+## API behavior requirements
+
+### POST /process/start
+Request body:
+- input_dir: optional string
+- batch_size: integer
+
+Behavior:
+- if input_dir is not provided, use the configured default input directory
+- validate that the directory exists
+- validate that it contains `.txt` files
+- validate batch_size > 0
+- create process in PENDING
+- start async task
+- return process_id, current status, and a message
+
+### POST /process/stop/{process_id}
+Behavior:
+- validate the process exists
+- allow stop only from PENDING or RUNNING
+- send stop request to the runtime registry
+- return a message saying stop was requested
+- do not directly mark STOPPED here
+
+### GET /process/status/{process_id}
+Return:
+- process_id
+- current status
+- total_files
+- processed_files
+- timestamps
+- error_message if present
+
+### GET /process/list
+Return all processes with key metadata and status.
+
+### GET /process/results/{process_id}
+Return persisted results.
+Allow results at least for:
+- COMPLETED
+- STOPPED
+Optionally also allow FAILED if partial results were already saved.
+
+## Code quality requirements
+
+I want the code to be easy to read and easy to correct manually.
+
+So follow these rules strictly:
+
+1. Use explicit typing everywhere reasonable.
+2. Keep functions small and focused.
+3. Prefer straightforward code over compact clever code.
+4. Avoid “magic”.
+5. Use descriptive names.
+6. Keep business logic out of route handlers.
+7. Keep state transitions centralized.
+8. Use minimal but meaningful validation and error handling.
+9. Use standard FastAPI exception handling patterns.
+10. Keep comments useful, not decorative.
+
+## Commenting requirements (very important)
+
+I want strong code readability.
+
+For every generated Python file:
+- Add a detailed module-level comment block or docstring at the very top
+- This top comment must explain:
+  - what the file contains
+  - why it exists
+  - what responsibility it has in the architecture
+  - how it relates to the rest of the system
+
+Also:
+- Add comments before each meaningful code block
+- Each comment should explain what that block is doing and why
+- Do not add useless comments that merely restate obvious syntax
+- The goal is for a human reviewer to understand the structure quickly
+
+Examples of the level I want:
+- a top-of-file summary paragraph
+- comments before route definitions
+- comments before DB session setup
+- comments before state transition blocks
+- comments before batch processing loops
+- comments before aggregation logic
+- comments before result persistence
+- comments before exception handling paths
+
+## Testing requirements
+
+Implement a small but meaningful pytest suite.
+
+At minimum:
+- `test_state_machine.py`
+  - valid transitions
+  - invalid transitions
+- `test_statistics.py`
+  - word/line/character counting
+  - top word extraction
+- `test_summary.py`
+  - basic summary generation behavior
+- `test_api.py`
+  - start process
+  - status check
+  - list processes
+  - stop request
+  - results retrieval when available
+
+Keep tests lightweight and practical.
+
+## Documentation requirements
+
+Generate:
+- `README.md`
+- `API_DOCS.md`
+- `requirements.txt`
+- `.env.example`
+
+### README.md should include:
+- project overview
+- architecture summary
+- why this implementation is intentionally simple
+- setup instructions
+- run instructions
+- test instructions
+- endpoint summary
+- state model explanation
+- limitations and tradeoffs
+- explanation of the heuristic summary
+- explanation of runtime registry and cooperative stop
+- note about restart recovery behavior
+
+### API_DOCS.md should include:
+- endpoint by endpoint documentation
+- method
+- path
+- purpose
+- request body
+- response examples
+- possible error cases
+
+## Implementation priorities
+
+Priority order:
+1. correctness of state handling
+2. real async processing
+3. simple and robust persistence
+4. clear structure
+5. clear comments and documentation
+6. tests
+
+Do not waste time on:
+- advanced optimizations
+- unnecessary generic abstractions
+- unnecessary DRY patterns
+- nonessential extras
+
+## Output requirements for you
+I want you to generate the project files and code according to this design.
+Before generating code:
+1. briefly restate the architecture you will implement
+2. list the files you will create
+3. mention any small simplifications you intentionally choose
+Then generate the code.
+If something is ambiguous, choose the simplest reasonable option that matches the requirements and document that choice clearly in the code comments and README.
+++++++++++++
+Prompt2: cuales son los 52 tests que hiciste?
+Prompt3: Tomando en cuenta que el backend usará Swagger UI, haceme un archivo .bat en el directorio base que se llame "Init_Back" que abra una ventana de terminal, ejecute los comandos necesarios para crear el entorno virtual, instale dependencias y ejecute el servidor, y muestre la URL para acceder a Swagger UI desde el navegador
+Prompt4: Hasta donde veo, el summary que genera es general, de todos los archivos en la carpeta input_files. No es algo incorrecto, pero considero que tiene mas sentido lo siguiente:
+- Un resumen general del contenido de los distintos textos de las carpetas. Se puede poner algo asi como "First sentence of each file", y despues una enumeración al estilo: File 1: Primera frase; File 2: Primera frase; File 3, etc.
+- Por cada archivo procesado, además de la cantidad de palabras, lineas y caracteres, que haga un resumen mas breve de ese texto mostrando la primera frase, una que esté cercana al centro y la ultima frase para cada texto.
+
+
 3. Cursor with GPT-5.1 Codex Mini
 
 Inside Cursor, I also used GPT-5.1 Codex Mini for smaller, more targeted interactions. I treated it as a lightweight and more resource-efficient model, useful for short clarifications and localized tasks that did not require the full reasoning depth of Opus 4.6.
@@ -47,6 +479,13 @@ GPT-5.1 Codex Mini was used for:
 - asking questions about how a specific file, component, or mechanism was behaving
 
 This allowed me to reserve the heavier model for broader architectural or multi-file development tasks, while using a lighter model for more contained iterations.
+Prompts used with GPT-5.1 Codex Mini:
+Prompt1:cuales son los 52 tests que hiciste?
+Prompt2:minor prompts lost in iteration
+
+
+##To be completly transparent, some browser searches (Chrome) produced a Geminy automated response, so those can be considered prompts too. Searches about libraries, concepts and/or specific words.
+
 
 4. Nature of the AI-assisted workflow
 

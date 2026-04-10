@@ -87,7 +87,7 @@ def generate_global_summary(
     If no files were processed, returns an empty string.
     """
     if not file_summaries:
-        return ""
+        return "No text found"
 
     lines = ["First sentence of each file:"]
     for entry in file_summaries:

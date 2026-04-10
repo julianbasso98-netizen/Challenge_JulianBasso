@@ -49,6 +49,19 @@ app/
 
 ## Setup Instructions
 
+### Quick start on Windows
+If you are on Windows, you can simply run:
+
+```bat
+Init_Back.bat
+
+This script:
+- creates the virtual environment if needed,
+- installs dependencies,
+- starts the FastAPI server,
+- and prints the Swagger UI URL.
+
+
 ### Prerequisites
 
 - Python 3.11+
@@ -79,6 +92,18 @@ cp .env.example .env
 ### Add input files
 
 Place `.txt` files in the `input_files/` directory (or specify a custom directory when starting a process).
+
+---
+
+## Quick Evaluation Flow: This flow allows a reviewer to validate the system end-to-end in less than a minute.
+
+1. Place one or more `.txt` files inside `input_files/`.
+2. Start the backend, or run `Init_Back.bat` on Windows.
+3. Open Swagger UI at `http://127.0.0.1:8000/docs`.
+4. Call `POST /process/start` (leave `input_dir` empty to use `input_files/` by default).
+5. Copy the returned `process_id`.
+6. Poll `GET /process/status/{process_id}` until the process reaches `COMPLETED`, `STOPPED`, or `FAILED`.
+7. Call `GET /process/results/{process_id}` to inspect the generated statistics, top words, and summary.
 
 ---
 
@@ -113,6 +138,16 @@ Tests use a temporary in-memory SQLite database and temporary input files, so th
 | GET | `/process/results/{process_id}` | Retrieve computed results |
 
 See [API_DOCS.md](API_DOCS.md) for detailed endpoint documentation.
+
+---
+### Input model
+
+The API processes all `.txt` files found inside `input_dir`.
+It does not upload files through Swagger UI.
+
+`batch_size` controls **how many files are processed per batch**, not how many files are selected.
+
+To process a single document, place only one `.txt` file in the target directory.
 
 ---
 
@@ -218,3 +253,16 @@ This prevents "zombie" processes from appearing as active when the asyncio tasks
 | Basic stopword list | English-only, limited set; sufficient for a challenge project |
 | No pause/resume endpoint | PAUSED is modeled in the domain but not exposed via API (spec says only 5 endpoints) |
 | Heuristic summary | Not "AI-quality"; good enough to be useful and fully explainable |
+
+
+
+## Manual Validation Performed
+
+In addition to the automated test suite, the main API flows were manually validated through Swagger UI:
+
+- starting a process,
+- polling process status,
+- listing processes,
+- requesting cooperative stop,
+- retrieving results,
+- verifying that the summary behavior matched the intended design after correction.
