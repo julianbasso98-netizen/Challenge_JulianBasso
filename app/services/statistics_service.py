@@ -16,6 +16,7 @@ from collections import Counter
 from typing import Any
 
 from app.utils.text_utils import tokenize_words, filter_stopwords
+from app.services.summary_service import generate_file_summary
 
 
 def count_words(text: str) -> int:
@@ -59,6 +60,7 @@ def compute_file_statistics(
     """Compute a full statistics dict for a single file.
 
     Returns a dict suitable for JSON serialization into `per_file_results_json`.
+    Includes a brief extractive summary (first, middle, and last sentence).
     """
     return {
         "filename": filename,
@@ -66,4 +68,5 @@ def compute_file_statistics(
         "lines": count_lines(text),
         "characters": count_characters(text),
         "top_words": top_words(text, n=top_n),
+        "summary": generate_file_summary(text),
     }

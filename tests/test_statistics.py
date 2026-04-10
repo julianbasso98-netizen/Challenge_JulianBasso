@@ -109,3 +109,16 @@ class TestComputeFileStatistics:
         assert stats["lines"] == 2
         assert stats["characters"] == len(text)
         assert isinstance(stats["top_words"], list)
+
+    def test_includes_summary(self) -> None:
+        text = (
+            "First sentence of the file. "
+            "Middle content goes here. "
+            "Some filler text appears. "
+            "More filler text follows. "
+            "Last sentence wraps it up."
+        )
+        stats = compute_file_statistics("doc.txt", text)
+        assert "summary" in stats
+        assert "First sentence of the file." in stats["summary"]
+        assert "Last sentence wraps it up." in stats["summary"]

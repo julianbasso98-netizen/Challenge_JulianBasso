@@ -155,15 +155,27 @@ All transitions are validated by a single state machine module (`app/domain/stat
 
 ## Heuristic Summary
 
-The summary is an **extractive** summary built without LLMs or NLP libraries:
+Summaries are generated at two levels, without LLMs or NLP libraries:
 
-1. Split the combined text into sentences.
-2. Identify the most frequent non-stopword words.
-3. Score each sentence by how many frequent words it contains.
-4. Select: first sentence + top-scoring middle sentences + last sentence.
-5. Deduplicate and preserve original order.
+### Per-file summary
+Each processed file gets a brief extractive summary built from three sentences:
+1. The **first sentence** (opening context).
+2. A **middle sentence** (the one closest to the center of the text).
+3. The **last sentence** (closing context).
 
-The result is reasonable, explainable, and traceable – a reviewer can understand exactly why each sentence was selected.
+If the file has 3 or fewer sentences, all of them are included as-is.
+
+### Global summary
+The global `summary_text` in the results provides an overview of the entire collection by listing the first sentence of each processed file:
+
+```
+First sentence of each file:
+- sample_1.txt: The Python programming language was created by Guido van Rossum...
+- sample_2.txt: Software architecture refers to the high-level structure...
+- sample_3.txt: Asynchronous programming is a paradigm that allows...
+```
+
+Both levels are reasonable, explainable, and traceable – a reviewer can understand exactly which sentences were selected and why.
 
 ---
 

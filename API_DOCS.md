@@ -150,7 +150,7 @@ Interactive Swagger UI: `http://localhost:8000/docs`
     {"word": "python", "count": 42},
     {"word": "processing", "count": 28}
   ],
-  "summary_text": "The project began in January. Key milestones were reached in March. The final release shipped on time.",
+  "summary_text": "First sentence of each file:\n- chapter1.txt: The project began in January.\n- chapter2.txt: Key milestones were reached in March.",
   "per_file_results": [
     {
       "filename": "chapter1.txt",
@@ -159,7 +159,8 @@ Interactive Swagger UI: `http://localhost:8000/docs`
       "characters": 2800,
       "top_words": [
         {"word": "introduction", "count": 5}
-      ]
+      ],
+      "summary": "The project began in January. Mid-year reviews were positive. The final release shipped on time."
     }
   ]
 }

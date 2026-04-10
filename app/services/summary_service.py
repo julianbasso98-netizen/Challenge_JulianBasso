@@ -2,86 +2,101 @@
 Summary Service
 ================
 
-Generates a heuristic extractive summary from combined text content. The
-algorithm is intentionally simple and does **not** use LLMs, external APIs, or
-heavy NLP libraries.
+Generates heuristic extractive summaries at two levels:
 
-Algorithm overview:
-1. Split the combined text into sentences.
-2. Identify the N most frequent non-stopword words ("relevant words").
-3. Score each sentence by how many of those relevant words it contains.
-4. Build the summary from:
-   a. The first sentence (provides opening context).
-   b. The top-scoring middle sentences (core information).
-   c. The last sentence (provides closing context).
-5. Deduplicate while preserving the original order of appearance.
+1. **Per-file summary** (`generate_file_summary`): picks three representative
+   sentences from a single file — the first, one near the middle, and the last.
+   This gives a quick snapshot of what the file talks about.
 
-The result is a readable, explainable summary that captures the most
-information-dense sentences. "Explainable" is the key design goal – a reviewer
-can trace exactly why each sentence was selected.
+2. **Global summary** (`generate_global_summary`): builds an overview of all
+   processed files by listing the first sentence of each one. This lets the
+   reader see at a glance what topics the collection covers.
+
+Neither function uses LLMs, external APIs, or heavy NLP libraries. The
+algorithm is intentionally simple and fully explainable: a reviewer can trace
+exactly which sentences were selected and why.
 """
 
 import logging
-from collections import Counter
 
-from app.core.config import settings
-from app.utils.text_utils import tokenize_words, filter_stopwords, split_sentences
+from app.utils.text_utils import split_sentences
 
 logger = logging.getLogger("app.services.summary")
 
 
-def generate_summary(text: str) -> str:
-    """Produce a heuristic extractive summary of `text`.
+def generate_file_summary(text: str) -> str:
+    """Produce a brief extractive summary of a single file's content.
 
-    Returns an empty string if the text is too short to summarize meaningfully.
+    Strategy:
+    - First sentence  → opening context.
+    - Middle sentence → core content (the sentence closest to the center).
+    - Last sentence   → closing context.
+
+    If the text has 3 or fewer sentences, all of them are returned as-is
+    (there's nothing to trim). Duplicate sentences are removed while
+    preserving order.
     """
+    if not text.strip():
+        return ""
+
     sentences = split_sentences(text)
 
-    # If there are very few sentences, just return them all – no need to
-    # summarize a handful of lines.
-    if len(sentences) <= 4:
+    if not sentences:
+        return ""
+
+    # With very few sentences there's nothing to summarize — return them all.
+    if len(sentences) <= 3:
         return " ".join(sentences)
 
-    # Step 1: Identify the most relevant words in the entire text.
-    all_words = tokenize_words(text)
-    meaningful_words = filter_stopwords(all_words)
-    word_freq = Counter(meaningful_words)
-    top_n = settings.summary_middle_sentences + 5
-    relevant_words = {word for word, _ in word_freq.most_common(top_n)}
+    first = sentences[0]
+    last = sentences[-1]
 
-    # Step 2: Score each sentence by how many relevant words it contains.
-    scored: list[tuple[int, float]] = []
-    for idx, sentence in enumerate(sentences):
-        words_in_sentence = set(tokenize_words(sentence))
-        score = len(words_in_sentence & relevant_words)
-        scored.append((idx, score))
+    # Pick the sentence closest to the geometric center of the list.
+    mid_idx = len(sentences) // 2
+    middle = sentences[mid_idx]
 
-    # Step 3: Pick the first sentence, the best middle sentences, and the last.
-    first_idx = 0
-    last_idx = len(sentences) - 1
+    # Deduplicate while preserving order (first → middle → last).
+    parts: list[str] = []
+    seen: set[str] = set()
+    for s in [first, middle, last]:
+        if s not in seen:
+            parts.append(s)
+            seen.add(s)
 
-    # Exclude the first and last sentence from the "middle" candidates so they
-    # aren't duplicated.
-    middle_candidates = [
-        (idx, score) for idx, score in scored if idx != first_idx and idx != last_idx
-    ]
-    middle_candidates.sort(key=lambda x: x[1], reverse=True)
-    top_middle_indices = sorted(
-        idx for idx, _ in middle_candidates[: settings.summary_middle_sentences]
-    )
-
-    # Step 4: Assemble in document order and deduplicate.
-    selected_indices: list[int] = []
-    seen: set[int] = set()
-    for idx in [first_idx] + top_middle_indices + [last_idx]:
-        if idx not in seen:
-            selected_indices.append(idx)
-            seen.add(idx)
-
-    summary = " ".join(sentences[i] for i in selected_indices)
-    logger.info(
-        "Generated summary: %d sentences selected from %d total.",
-        len(selected_indices),
+    summary = " ".join(parts)
+    logger.debug(
+        "File summary: selected %d sentences from %d total.",
+        len(parts),
         len(sentences),
+    )
+    return summary
+
+
+def generate_global_summary(
+    file_summaries: list[dict[str, str]],
+) -> str:
+    """Build a global overview from the first sentence of each processed file.
+
+    Receives a list of dicts with keys ``filename`` and ``first_sentence``.
+    Returns a formatted string like:
+
+        First sentence of each file:
+        - sample_1.txt: The Python programming language was created by ...
+        - sample_2.txt: Software architecture refers to the high-level ...
+
+    If no files were processed, returns an empty string.
+    """
+    if not file_summaries:
+        return ""
+
+    lines = ["First sentence of each file:"]
+    for entry in file_summaries:
+        filename = entry["filename"]
+        first_sentence = entry["first_sentence"]
+        lines.append(f"- {filename}: {first_sentence}")
+
+    summary = "\n".join(lines)
+    logger.info(
+        "Global summary: included %d file(s).", len(file_summaries)
     )
     return summary

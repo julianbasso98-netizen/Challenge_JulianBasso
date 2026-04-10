@@ -43,8 +43,10 @@ from app.domain.state_machine import transition
 from app.models.process_result import ProcessResult
 from app.repositories import process_repository, result_repository
 from app.runtime.process_registry import registry
-from app.services import statistics_service, summary_service
+from app.services import statistics_service
+from app.services.summary_service import generate_global_summary
 from app.utils.file_utils import list_txt_files, read_file
+from app.utils.text_utils import split_sentences
 
 logger = logging.getLogger("app.services.processor")
 
@@ -99,7 +101,7 @@ async def _process_files(process_id: str, stop_event: asyncio.Event) -> None:
             process.finished_at = datetime.now(timezone.utc)
             process_repository.update_process(session, process)
             # Save empty results.
-            _save_results(session, process_id, [], "")
+            _save_results(session, process_id, [], [])
             return
 
         # Batch processing loop.
@@ -159,8 +161,7 @@ def _finalize_completed(
     process.finished_at = datetime.now(timezone.utc)
     process_repository.update_process(session, process)
 
-    combined_text = "\n".join(combined_text_parts)
-    _save_results(session, process.id, per_file_results, combined_text)
+    _save_results(session, process.id, per_file_results, combined_text_parts)
     logger.info("Process %s completed successfully.", process.id)
 
 
@@ -176,8 +177,7 @@ def _finalize_stopped(
     process.finished_at = datetime.now(timezone.utc)
     process_repository.update_process(session, process)
 
-    combined_text = "\n".join(combined_text_parts)
-    _save_results(session, process.id, per_file_results, combined_text)
+    _save_results(session, process.id, per_file_results, combined_text_parts)
     logger.info("Process %s stopped by user request.", process.id)
 
 
@@ -185,20 +185,29 @@ def _save_results(
     session: Session,
     process_id: str,
     per_file_results: list[dict],
-    combined_text: str,
+    combined_text_parts: list[str],
 ) -> None:
     """Compute aggregate stats and persist a ProcessResult row."""
     total_words = sum(f.get("words", 0) for f in per_file_results)
     total_lines = sum(f.get("lines", 0) for f in per_file_results)
     total_chars = sum(f.get("characters", 0) for f in per_file_results)
 
-    # Global top words from the combined text.
+    # Global top words from the combined text of all files.
+    combined_text = "\n".join(combined_text_parts)
     global_top_words = statistics_service.top_words(
         combined_text, n=settings.top_words_limit
     )
 
-    # Heuristic summary.
-    summary_text = summary_service.generate_summary(combined_text) if combined_text else ""
+    # Global summary: list the first sentence of each processed file.
+    file_first_sentences: list[dict[str, str]] = []
+    for file_result, file_content in zip(per_file_results, combined_text_parts):
+        sentences = split_sentences(file_content)
+        first_sentence = sentences[0] if sentences else ""
+        file_first_sentences.append({
+            "filename": file_result["filename"],
+            "first_sentence": first_sentence,
+        })
+    summary_text = generate_global_summary(file_first_sentences)
 
     result = ProcessResult(
         process_id=process_id,
