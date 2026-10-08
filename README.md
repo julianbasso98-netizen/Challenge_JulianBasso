@@ -1,6 +1,18 @@
 # Document Processing System
 
-A minimal, complete REST API for asynchronous text-file processing built with FastAPI, SQLModel, SQLite, and asyncio.
+**Backend engineering portfolio project** · Python · FastAPI · SQLModel · SQLite · asyncio · pytest
+
+A REST API for asynchronous text-file processing, with persisted jobs, explicit state transitions, cooperative cancellation, restart recovery, and automated tests. The implementation deliberately favors understandable architecture and defensible engineering trade-offs over unnecessary infrastructure.
+
+**What this project demonstrates**
+- **API design:** request/response schemas, validation, error handling, and interactive OpenAPI documentation.
+- **Async workflows:** concurrent background tasks, progress reporting, and cooperative stop.
+- **State consistency:** a centralized transition model, persistent results, and restart recovery.
+- **Engineering judgment:** documented trade-offs, known limitations, tests, and transparent AI-assisted development.
+
+**Start here:** [Quick evaluation](#quick-evaluation-flow) · [Architecture](#architecture-summary) · [API endpoints](#endpoint-summary) · [Tests](#running-tests) · [Trade-offs](#limitations-and-trade-offs) · [AI usage disclosure](AI_USAGE.txt)
+
+> **Scope:** a single-process technical challenge, not a distributed production service. The summaries are deterministic heuristics—not LLM-generated medical or semantic summaries.
 
 ---
 
@@ -50,17 +62,14 @@ app/
 ## Setup Instructions
 
 ### Quick start on Windows
-If you are on Windows, you can simply run:
+
+Run:
 
 ```bat
 Init_Back.bat
+```
 
-This script:
-- creates the virtual environment if needed,
-- installs dependencies,
-- starts the FastAPI server,
-- and prints the Swagger UI URL.
-
+The script creates the virtual environment if needed, installs dependencies, starts the FastAPI server, and prints the Swagger UI URL.
 
 ### Prerequisites
 
@@ -95,7 +104,7 @@ Place `.txt` files in the `input_files/` directory (or specify a custom director
 
 ---
 
-## Quick Evaluation Flow: This flow allows a reviewer to validate the system end-to-end in less than a minute.
+## Quick Evaluation Flow
 
 1. Place one or more `.txt` files inside `input_files/`.
 2. Start the backend, or run `Init_Back.bat` on Windows.
@@ -266,3 +275,9 @@ In addition to the automated test suite, the main API flows were manually valida
 - requesting cooperative stop,
 - retrieving results,
 - verifying that the summary behavior matched the intended design after correction.
+
+---
+
+## Development Process and AI Transparency
+
+This repository is a personal technical challenge demonstrating design, integration, and verification decisions. AI coding assistants were used during development; their roles, limits, and the reasoning behind design decisions are documented in [AI_USAGE.txt](AI_USAGE.txt). All technical claims should be evaluated against the code and tests rather than the generated output alone.
